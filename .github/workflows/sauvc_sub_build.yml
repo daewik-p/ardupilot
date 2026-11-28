@@ -1,0 +1,60 @@
+name: SAUVC Sub build
+
+# Builds ArduSub for Pixhawk1 on the SAUVC fork and publishes the result
+# as the rolling "sub-latest" GitHub Release.
+
+on:
+  push:
+    branches: ['sauvc-custom-frame']
+  workflow_dispatch:
+
+concurrency:
+  group: sauvc-sub-build
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'daewik-p/ardupilot'
+    runs-on: ubuntu-22.04
+    container: ardupilot/ardupilot-dev-chibios:v0.2.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: 'recursive'
+      - name: Build ArduSub for Pixhawk1
+        run: |
+          git config --global --add safe.directory ${GITHUB_WORKSPACE}
+          PATH="/opt/gcc-arm-none-eabi-10/bin:$PATH"
+          ./waf configure --board Pixhawk1
+          ./waf sub
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ardusub-pixhawk1
+          path: |
+            build/Pixhawk1/bin/ardusub.apj
+            build/Pixhawk1/bin/ardusub_with_bl.hex
+
+  release:
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: ardusub-pixhawk1
+          path: dist
+      - name: Publish rolling release
+        run: |
+          gh release delete sub-latest --cleanup-tag --yes || true
+          gh release create sub-latest dist/* \
+            --target "${GITHUB_SHA}" \
+            --prerelease \
+            --title "ArduSub Pixhawk1 (latest)" \
+            --notes "Commit ${GITHUB_SHA}. Flash ardusub.apj from Mission Planner or QGroundControl (custom firmware). Set FRAME_CONFIG=7 afterwards."
