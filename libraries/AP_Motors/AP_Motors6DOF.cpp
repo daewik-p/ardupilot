@@ -180,8 +180,18 @@ void AP_Motors6DOF::setup_motors(motor_frame_class frame_class, motor_frame_type
         break;
 
     case SUB_FRAME_CUSTOM:
-        // Put your custom motor setup here
-        //break;
+        // 8 thruster: motors 1-4 horizontal, vectored 30deg from the fore-aft axis (nose cones
+        // pointing inward); motors 5-8 vertical. Positive output pushes toward the nose cone / up.
+        _frame_class_string = "CUSTOM";
+        add_motor_raw_6dof(AP_MOTORS_MOT_1,     0,              0,              -1.0f,          0,                  1.0f,               -1.0f,          1);
+        add_motor_raw_6dof(AP_MOTORS_MOT_2,     0,              0,              1.0f,           0,                  1.0f,               1.0f,           2);
+        add_motor_raw_6dof(AP_MOTORS_MOT_3,     0,              0,              1.0f,           0,                  -1.0f,              -1.0f,          3);
+        add_motor_raw_6dof(AP_MOTORS_MOT_4,     0,              0,              -1.0f,          0,                  -1.0f,              1.0f,           4);
+        add_motor_raw_6dof(AP_MOTORS_MOT_5,     -1.0f,          1.0f,           0,              1.0f,               0,                  0,              5);
+        add_motor_raw_6dof(AP_MOTORS_MOT_6,     1.0f,           1.0f,           0,              1.0f,               0,                  0,              6);
+        add_motor_raw_6dof(AP_MOTORS_MOT_7,     -1.0f,          -1.0f,          0,              1.0f,               0,                  0,              7);
+        add_motor_raw_6dof(AP_MOTORS_MOT_8,     1.0f,           -1.0f,          0,              1.0f,               0,                  0,              8);
+        break;
 
     case SUB_FRAME_SIMPLEROV_3:
         _frame_class_string = "SIMPLEROV_3";
@@ -302,7 +312,8 @@ void AP_Motors6DOF::output_armed_stabilizing()
         limit.throttle_upper = true;
     }
 
-    if ((sub_frame_t)_active_frame_class == SUB_FRAME_VECTORED_6DOF) {
+    if ((sub_frame_t)_active_frame_class == SUB_FRAME_VECTORED_6DOF ||
+        (sub_frame_t)_active_frame_class == SUB_FRAME_CUSTOM) {
         // Band Aid fix for motor normalization issues.
         // TODO: find a global solution for managing saturation that works for all vehicles
         float rpt_out[AP_MOTORS_MAX_NUM_MOTORS]; // buffer so we don't have to multiply coefficients multiple times.
