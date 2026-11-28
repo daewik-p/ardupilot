@@ -1,0 +1,12 @@
+#NOTE: SAUVC 8 thruster ArduSub, custom frame (motors 1-4 horizontal, 5-8 vertical)
+#NOTE: After the props-off bench test set MOT_n_DIRECTION so that positive output pushes
+#NOTE: toward the nose cone for motors 1-4 and up for motors 5-8.
+FRAME_CONFIG,7
+SERVO1_FUNCTION,33
+SERVO2_FUNCTION,34
+SERVO3_FUNCTION,35
+SERVO4_FUNCTION,36
+SERVO5_FUNCTION,37
+SERVO6_FUNCTION,38
+SERVO7_FUNCTION,39
+SERVO8_FUNCTION,40
